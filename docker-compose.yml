@@ -38,9 +38,37 @@ services:
     dns:
       - 8.8.8.8
       - 1.1.1.1
+    environment:
+      - API_HOST=0.0.0.0
+      - API_PORT=7872
+      - ADMIN_USER=${ADMIN_USER:-admin}
+      - ADMIN_PASS=${ADMIN_PASS:-admin}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./:/workspace
+    pid: "host"
     depends_on:
       - dotsocr-vllm-server
     restart: unless-stopped
+
+  dots-ocr-next-js-demo:
+    build:
+      context: ./dots.ocr-next-js-demo
+      target: nextjs-ui
+    container_name: dots-ocr-next-js-demo
+    dns:
+      - 8.8.8.8
+      - 1.1.1.1
+    environment:
+      - API_URL=http://dots-ocr-demo:7872/layout-parsing
+      - DEMO_USER=${DEMO_USER:-demo}
+      - DEMO_PASS=${DEMO_PASS:-demo}
+    volumes:
+      - ./dots.ocr/assets/showcase/origin:/app/public/examples:ro
+    depends_on:
+      - dots-ocr-demo
+    restart: unless-stopped
+
 
   nginx:
     image: nginx:alpine
@@ -51,4 +79,6 @@ services:
       - "${PORT:-7876}:80"
     depends_on:
       - dots-ocr-demo
+      - dots-ocr-next-js-demo
     restart: unless-stopped
+

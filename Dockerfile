@@ -24,6 +24,7 @@ COPY dots.ocr /app/dots.ocr
 
 # Upgrade pip and install the dots_ocr package along with its requirements
 RUN pip install --no-cache-dir --upgrade pip && \
+    pip install --no-cache-dir fastapi uvicorn jinja2 aiohttp python-multipart pillow && \
     pip install --no-cache-dir /app/dots.ocr
 
 # ==========================================
@@ -54,8 +55,10 @@ COPY --from=builder /opt/venv /opt/venv
 COPY dots.ocr /app/dots.ocr
 COPY .env /app/dots.ocr/.env
 COPY nginx.conf /app/dots.ocr/nginx.conf
+COPY dots_api.py /app/dots.ocr/dots_api.py
 
 EXPOSE 7872
 
-# Launch the Gradio app with global builtin injections and dynamic parser patches for custom_prompt and temperature
-CMD ["sh", "-c", "socat TCP-LISTEN:8000,fork TCP:dotsocr-vllm-server:8000 & python -c \"import builtins; from dots_ocr.parser import DotsOCRParser; from dots_ocr.utils import dict_promptmode_to_prompt; builtins.DotsMOCRParser = DotsOCRParser; orig_parse = DotsOCRParser.parse_image; \ndef patched_parse(self, input_path, filename, prompt_mode, save_dir, bbox=None, fitz_preprocess=False, custom_prompt=None, temperature=None):\n    old_temp = self.temperature\n    old_prompt = dict_promptmode_to_prompt.get(prompt_mode)\n    if temperature is not None: self.temperature = temperature\n    if custom_prompt: dict_promptmode_to_prompt[prompt_mode] = custom_prompt\n    try: return orig_parse(self, input_path, filename, prompt_mode, save_dir, bbox=bbox, fitz_preprocess=fitz_preprocess)\n    finally:\n        self.temperature = old_temp\n        if old_prompt is not None: dict_promptmode_to_prompt[prompt_mode] = old_prompt\nDotsOCRParser.parse_image = patched_parse; import sys; sys.path.insert(0, '/app/dots.ocr'); from demo.demo_gradio import create_gradio_interface; create_gradio_interface().queue().launch(server_name='0.0.0.0', server_port=7872)\""]
+# Launch the FastAPI app with global builtin injections and dynamic parser patches
+CMD ["sh", "-c", "socat TCP-LISTEN:8000,fork TCP:dotsocr-vllm-server:8000 & python /app/dots.ocr/dots_api.py"]
+
