@@ -1,0 +1,54 @@
+version: '3.8'
+
+services:
+  dotsocr-vllm-server:
+    image: vllm/vllm-openai:v0.11.0
+    container_name: dotsocr-vllm-server
+    entrypoint: []
+    dns:
+      - 8.8.8.8
+      - 1.1.1.1
+    environment:
+      - HF_HUB_ENABLE_HF_TRANSFER=0
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    volumes:
+      - ${HOME}/.cache/huggingface:/root/.cache/huggingface
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+    command: >
+      vllm serve rednote-hilab/dots.mocr
+      --tensor-parallel-size 1
+      --gpu-memory-utilization 0.9
+      --chat-template-content-format string
+      --served-model-name model
+      --trust-remote-code
+
+  dots-ocr-demo:
+    build:
+      context: .
+      target: dots-ocr-demo
+    container_name: dots-ocr-demo
+    dns:
+      - 8.8.8.8
+      - 1.1.1.1
+    depends_on:
+      - dotsocr-vllm-server
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:alpine
+    container_name: dots-ocr-nginx
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "${PORT:-7876}:80"
+    depends_on:
+      - dots-ocr-demo
+    restart: unless-stopped

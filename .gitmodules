@@ -1,0 +1,6 @@
+[submodule "dots.ocr"]
+	path = dots.ocr
+	url = https://github.com/rednote-hilab/dots.ocr.git
+[submodule "paddle-ocr-1-6-demo"]
+	path = paddle-ocr-1-6-demo
+	url = https://github.com/abdshomad/paddle-ocr-1-6-demo.git
