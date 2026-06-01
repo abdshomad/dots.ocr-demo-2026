@@ -868,7 +868,10 @@ async def layout_parsing(request: Request):
             prompt_mode = "prompt_layout_all_en"
         else:
             clean_label = prompt_label.strip().lower()
-            if "ocr" in clean_label or "text" in clean_label:
+            if clean_label in ("prompt_layout_all_en", "prompt_web_parsing", "prompt_scene_spotting", 
+                               "prompt_image_to_svg", "prompt_general", "prompt_layout_only_en", "prompt_ocr"):
+                prompt_mode = clean_label
+            elif "ocr" in clean_label or "text" in clean_label:
                 prompt_mode = "prompt_ocr"
             elif "formula" in clean_label:
                 prompt_mode = "prompt_layout_all_en"

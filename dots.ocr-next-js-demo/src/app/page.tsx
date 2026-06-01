@@ -147,7 +147,7 @@ export default function Home() {
     }
     // Check initial theme from localStorage
     const savedTheme = localStorage.getItem("theme") as typeof theme | null;
-    const initialTheme = savedTheme || "dark";
+    const initialTheme = savedTheme || "light";
     setTheme(initialTheme);
     
     // Check initial menuDisplay from localStorage
@@ -217,6 +217,27 @@ export default function Home() {
   useEffect(() => {
     if (activeTab !== "settings") {
       setLastFunctionalTab(activeTab);
+    }
+  }, [activeTab]);
+
+  const [selectedPrompt, setSelectedPrompt] = useState<
+    "prompt_layout_all_en" | 
+    "prompt_web_parsing" | 
+    "prompt_scene_spotting" | 
+    "prompt_image_to_svg" | 
+    "prompt_general" | 
+    "prompt_layout_only_en" | 
+    "prompt_ocr"
+  >("prompt_layout_all_en");
+
+  // Keep selected prompt updated when switching tabs
+  useEffect(() => {
+    if (activeTab === "doc-parsing") {
+      setSelectedPrompt("prompt_layout_all_en");
+    } else if (activeTab === "element-rec") {
+      setSelectedPrompt("prompt_ocr");
+    } else if (activeTab === "spotting") {
+      setSelectedPrompt("prompt_scene_spotting");
     }
   }, [activeTab]);
   
@@ -727,15 +748,10 @@ export default function Home() {
         useDocOrientationClassify: orientationClassify,
       };
 
-      if (category === "doc-parsing") {
-        payload.useLayoutDetection = true;
+      payload.useLayoutDetection = false;
+      payload.promptLabel = selectedPrompt;
+      if (selectedPrompt === "prompt_layout_all_en" || selectedPrompt === "prompt_layout_only_en") {
         payload.useChartRecognition = chartParsing;
-      } else if (category === "element-rec") {
-        payload.useLayoutDetection = false;
-        payload.promptLabel = elementRecType;
-      } else if (category === "spotting") {
-        payload.useLayoutDetection = false;
-        payload.promptLabel = "spotting";
       }
 
       const res = await fetch("/api/parse", {
@@ -797,19 +813,10 @@ export default function Home() {
         useDocOrientationClassify: orientationClassify,
       };
 
-      if (tab === "doc-parsing") {
-        payload.useLayoutDetection = true;
+      payload.useLayoutDetection = false;
+      payload.promptLabel = selectedPrompt;
+      if (selectedPrompt === "prompt_layout_all_en" || selectedPrompt === "prompt_layout_only_en") {
         payload.useChartRecognition = chartParsing;
-      } else if (tab === "element-rec") {
-        payload.useLayoutDetection = false;
-        payload.promptLabel = elementRecType;
-        payload.useDocUnwarping = false;
-        payload.useDocOrientationClassify = false;
-      } else if (tab === "spotting") {
-        payload.useLayoutDetection = false;
-        payload.promptLabel = "spotting";
-        payload.useDocUnwarping = false;
-        payload.useDocOrientationClassify = false;
       }
 
       const res = await fetch("/api/parse", {
@@ -924,7 +931,8 @@ export default function Home() {
       const payload = {
         file: uploadedBase64 || null,
         examplePath: selectedExample || null,
-        useLayoutDetection: true,
+        useLayoutDetection: false,
+        promptLabel: selectedPrompt,
         useChartRecognition: chartParsing,
         useDocUnwarping: docUnwarping,
         useDocOrientationClassify: orientationClassify,
@@ -974,7 +982,7 @@ export default function Home() {
         file: uploadedBase64 || null,
         examplePath: selectedExample || null,
         useLayoutDetection: false,
-        promptLabel: overrideType || elementRecType,
+        promptLabel: selectedPrompt,
         useDocUnwarping: false,
         useDocOrientationClassify: false,
       };
@@ -1023,7 +1031,7 @@ export default function Home() {
         file: uploadedBase64 || null,
         examplePath: selectedExample || null,
         useLayoutDetection: false,
-        promptLabel: "spotting",
+        promptLabel: selectedPrompt,
         useDocUnwarping: false,
         useDocOrientationClassify: false,
       };
@@ -1569,6 +1577,27 @@ fetch(url, {
             </div>
 
             <div className="flex items-center gap-2">
+              {/* Select Prompt Dropdown */}
+              {activeTab !== "settings" && (
+                <div className="flex items-center gap-1.5 bg-[#f3f2f1] dark:bg-zinc-900 px-2.5 py-1 rounded border border-[#edebe9] dark:border-zinc-800 mr-2 shadow-xs">
+                  <label className="text-[10px] font-bold text-slate-500 dark:text-zinc-400 whitespace-nowrap uppercase tracking-wider select-none">
+                    Select Prompt:
+                  </label>
+                  <select
+                    value={selectedPrompt}
+                    onChange={(e) => setSelectedPrompt(e.target.value as any)}
+                    className="bg-transparent border-none text-[11px] font-semibold text-slate-700 dark:text-zinc-200 outline-none cursor-pointer py-0.5"
+                  >
+                    <option value="prompt_layout_all_en">prompt_layout_all_en (Layout All)</option>
+                    <option value="prompt_web_parsing">prompt_web_parsing (Web Page Parsing)</option>
+                    <option value="prompt_scene_spotting">prompt_scene_spotting (Scene Spotting)</option>
+                    <option value="prompt_image_to_svg">prompt_image_to_svg (Image to SVG)</option>
+                    <option value="prompt_general">prompt_general (General OCR & QA)</option>
+                    <option value="prompt_layout_only_en">prompt_layout_only_en (Layout Only)</option>
+                    <option value="prompt_ocr">prompt_ocr (Standard OCR)</option>
+                  </select>
+                </div>
+              )}
               {/* Tab Selector on Mobile */}
               <div className="sm:hidden flex bg-[#f3f2f1] dark:bg-zinc-800 p-0.5 rounded border border-[#edebe9] dark:border-zinc-700 gap-0.5">
                 <button 
@@ -1722,6 +1751,15 @@ fetch(url, {
                   </span>
                 </button>
               </div>
+
+              {/* Theme Toggle Button */}
+              <button
+                onClick={() => handleThemeChange(theme === "light" ? "dark" : "light")}
+                className="p-1.5 rounded-sm hover:bg-slate-100 dark:hover:bg-zinc-800 text-slate-600 dark:text-zinc-400 hover:text-[#0078d4] dark:hover:text-white cursor-pointer transition-all flex items-center justify-center border border-slate-200 dark:border-zinc-800 bg-[#f3f2f1] dark:bg-zinc-900"
+                title={theme === "light" ? "Switch to Dark Mode" : "Switch to Light Mode"}
+              >
+                {theme === "light" ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+              </button>
 
               <button 
                 onClick={handleLogout}
