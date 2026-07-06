@@ -11,6 +11,10 @@ The system is deployed using Docker Compose to orchestrate the services:
 
 Check [docs/architecture.md](docs/architecture.md) and [docs/design.md](docs/design.md) for deeper design notes.
 
+## Screenshots
+
+To view a side-by-side visual comparison of the interface in both Light Mode and Dark Mode, see [screenshots.md](screenshots.md).
+
 ## Directory Structure
 
 *   [AGENTS.md](AGENTS.md) - Agent guidelines and command references.
@@ -19,6 +23,7 @@ Check [docs/architecture.md](docs/architecture.md) and [docs/design.md](docs/des
 *   [nginx.conf](nginx.conf) - Ingress reverse proxy and static asset router.
 *   [install.sh](install.sh) - Local setup script (uses `uv`).
 *   [run.sh](run.sh) - Local runtime script (uses `uv`).
+*   [screenshots.md](screenshots.md) - Showcase of the online demo's user interface in Light Mode vs. Dark Mode.
 
 ## Prerequisites
 

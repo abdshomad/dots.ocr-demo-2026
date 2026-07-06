@@ -1,0 +1,19 @@
+[project]
+name = "dots-ocr-demo-2026"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "accelerate>=1.14.0",
+    "cairosvg>=2.9.0",
+    "gradio>=6.17.3",
+    "gradio-image-annotation>=0.5.2",
+    "huggingface-hub>=0.36.2",
+    "modelscope>=1.38.1",
+    "openai>=2.44.0",
+    "playwright>=1.61.0",
+    "pymupdf>=1.28.0",
+    "qwen-vl-utils>=0.0.14",
+    "transformers==4.56.1",
+]
